@@ -1,0 +1,23 @@
+@startuml
+actor Пользователь
+participant WebApp
+participant AuthService
+database Users
+
+Пользователь -> WebApp : ввод \nлогин и \nпароль
+WebApp -> AuthService : запрос авторизации
+AuthService -> Users : получить \nпользователя в БД
+AuthService <-- Users : данные \nпользователя
+AuthService -> AuthService : проверить \nпароль
+
+alt пароль корректен
+    AuthService -> AuthService : сгенерировать \nJWT-токен
+    WebApp <-- AuthService : JWT-токен
+    Пользователь <-- WebApp : авторизация \nуспешна
+
+else пароль неверный
+    WebApp <-- AuthService : ошибка \nавторизации
+    Пользователь <-- WebApp : "Неверный логин \nили пароль"
+
+end
+@enduml
